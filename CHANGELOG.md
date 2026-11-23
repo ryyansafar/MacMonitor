@@ -44,11 +44,21 @@ Dates: ISO 8601 (YYYY-MM-DD)
   the dashboard, settings, onboarding, menu, tooltips, alerts and update messages switch
   immediately. The desktop widget is not localized yet.
   ([#34](https://github.com/ryyansafar/MacMonitor/pull/34))
+- **Safe fan control** — Macs with fans can explicitly request Max Cooling or return
+  control to macOS. Max Cooling uses each fan's hardware-reported maximum, controls all
+  detected fans together, rejects arbitrary low RPM values, rolls back on partial failure,
+  and restores automatic control on a normal app quit.
 
 ### Data
 
 - Added M3 Pro (Mac15,7, macOS 26.6.2) sensor scan output to `sensor-research/`.
   ([#30](https://github.com/ryyansafar/MacMonitor/pull/30))
+
+### Security
+
+- The app now refuses to invoke a privileged helper unless both the executable and its
+  parent directory are root-owned and not group/other-writable. Its sudoers entry allows
+  only read-only sampling, Max Cooling, and Automatic commands with exact arguments.
 
 ---
 

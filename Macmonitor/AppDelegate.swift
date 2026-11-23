@@ -126,6 +126,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         languageStore.refreshSystemLanguage()
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        model.restoreAutomaticFanControlBeforeTermination()
+    }
+
     // MARK: - Menu bar
 
     private func setupMenuBar() {
