@@ -9,8 +9,8 @@
 #   brew upgrade --cask macmonitor
 
 cask "macmonitor" do
-  version "2.1.0"
-  sha256 "751a698eecece8e4d0e53c4ea5999caa17c3b429dba8af4a010af4a86890a7df"
+  version "2.1.1"
+  sha256 "e779e4b67afc5e80f51be28ebda9ab67fc7cc3df5c85c2a43ee3476b76871d2c"
 
   url "https://github.com/ryyansafar/MacMonitor/releases/download/v#{version}/MacMonitor-#{version}.dmg"
   name "MacMonitor"
