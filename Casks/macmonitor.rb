@@ -9,8 +9,8 @@
 #   brew upgrade --cask macmonitor
 
 cask "macmonitor" do
-  version "2.0.5"
-  sha256 "750099ac6ac1d432bcde06a89494b637980de3ed54b5fc828abd03b59c6382a8"
+  version "2.1.0"
+  sha256 "751a698eecece8e4d0e53c4ea5999caa17c3b429dba8af4a010af4a86890a7df"
 
   url "https://github.com/ryyansafar/MacMonitor/releases/download/v#{version}/MacMonitor-#{version}.dmg"
   name "MacMonitor"
@@ -29,14 +29,15 @@ cask "macmonitor" do
     helper_dir  = "/Users/Shared/MacMonitor"
     helper_path = "#{helper_dir}/macmonitor-helper"
 
-    # Only install if the helper isn't already present and working
-    unless File.executable?(helper_path)
-      system_command "/bin/mkdir", args: ["-p", helper_dir], sudo: true
-      system_command "/bin/cp",
-                     args: ["#{staged_path}/Macmonitor.app/Contents/MacOS/macmonitor-helper", helper_path],
-                     sudo: true
-      system_command "/bin/chmod", args: ["755", helper_path], sudo: true
-    end
+    # Always replaced, so upgrades get the helper that matches the app. The folder
+    # is recreated because /Users/Shared is writable by every user.
+    system_command "/bin/rm", args: ["-rf", helper_dir], sudo: true
+    system_command "/bin/mkdir", args: ["-p", helper_dir], sudo: true
+    system_command "/bin/cp",
+                   args: ["#{staged_path}/Macmonitor.app/Contents/MacOS/macmonitor-helper", helper_path],
+                   sudo: true
+    system_command "/usr/sbin/chown", args: ["-R", "root:wheel", helper_dir], sudo: true
+    system_command "/bin/chmod", args: ["755", helper_dir, helper_path], sudo: true
   end
 
   caveats <<~EOS

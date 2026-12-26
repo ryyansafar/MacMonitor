@@ -7,10 +7,16 @@ Dates: ISO 8601 (YYYY-MM-DD)
 
 ---
 
-## [Unreleased]
+## [2.1.0] — 2026-12-26
 
 ### Fixed
 
+- **Installers set up the sensor helper** — `Install.command` and `install.sh` still
+  installed `mactop` and never installed `macmonitor-helper`. They now install the helper,
+  and Homebrew upgrades replace it instead of keeping the old one.
+- **One-line installer works again** — it requested a DMG name that no release has.
+- **Settings fits in English** — the language picker is now a menu; as segments it
+  pushed the whole panel off its left edge. CPU values over 100% no longer wrap.
 - **Disk I/O rate uses the real sample interval** — the rate was computed against a
   fixed 6s window, so a late timer tick (sleep/wake) overstated it, by about 7x in
   testing. It now divides by the measured interval. ([#17](https://github.com/ryyansafar/MacMonitor/pull/17))
@@ -48,6 +54,11 @@ Dates: ISO 8601 (YYYY-MM-DD)
   control to macOS. Max Cooling uses each fan's hardware-reported maximum, controls all
   detected fans together, rejects arbitrary low RPM values, rolls back on partial failure,
   and restores automatic control on a normal app quit.
+
+### Security
+
+- Older installers gave `mactop`, which your user account can overwrite, passwordless
+  root. The installers no longer do this and remove the old rule.
 
 ### Data
 

@@ -537,7 +537,7 @@ private struct ProcessSection: View {
         Group {
             HStack {
                 Text(L10n.string("process.process")).frame(maxWidth: .infinity, alignment: .leading)
-                Text(L10n.string("metric.cpu")).frame(width: 40, alignment: .trailing)
+                Text(L10n.string("metric.cpu")).frame(width: 48, alignment: .trailing)
                 Text(L10n.string("process.memory")).frame(width: 64, alignment: .trailing)
             }
             .font(.system(size: 9)).foregroundColor(.secondary)
@@ -551,7 +551,8 @@ private struct ProcessSection: View {
                     Text(String(format: "%.1f%%", p.cpu))
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundColor(cpuClr(p.cpu))
-                        .frame(width: 40, alignment: .trailing)
+                        .lineLimit(1)
+                        .frame(width: 48, alignment: .trailing)
                     Text(fmtB(p.mem))
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundColor(Palette.cyan)
@@ -670,7 +671,9 @@ struct SettingsSheet: View {
                     }
                 }
                 .labelsHidden()
-                .pickerStyle(.segmented)
+                // A menu, not segments: the English titles are wider than the sheet.
+                .pickerStyle(.menu)
+                .fixedSize()
                 .id(languageStore.selection)
                 Text(L10n.string("app.language.description"))
                     .font(.system(size: 11)).foregroundColor(.secondary)

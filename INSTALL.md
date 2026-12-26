@@ -124,6 +124,20 @@ If the temperature reading is empty or the dashboard shows `--°` instead of num
 
 ---
 
+## Upgrading from an older install
+
+Installers before 2.1.0 gave `mactop` passwordless root access. MacMonitor no longer
+uses mactop, so remove that rule if you have it:
+
+```bash
+sudo rm -f /etc/sudoers.d/macmonitor
+```
+
+The in-app updater replaces only the app. To refresh the sensor helper too, run
+**Install.command** from the latest DMG.
+
+---
+
 ## The Privileged Helper
 
 MacMonitor ships with a small companion binary called `macmonitor-helper`. It is a ~75 KB Mach-O executable that reads Apple's private IOReport interface, which requires root privileges to sample CPU/GPU power data and per-cluster frequencies.
