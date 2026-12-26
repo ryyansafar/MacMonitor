@@ -1,6 +1,7 @@
 // IOReportWrapper.m
 #import "IOReportWrapper.h"
 #import "SMC.h"
+#import "CLPCEnergy.h"
 #import <IOKit/IOKitLib.h>
 #import <IOKit/hidsystem/IOHIDEventSystemClient.h>
 #import <IOKit/hidsystem/IOHIDServiceClient.h>
@@ -544,8 +545,36 @@ static BOOL gAmcStatsProducesData = NO;
         }
     }
 
+    [self addCLPCEnergyChannels];
+
     loadGpuFrequencies();
     loadCpuFrequencies();
+}
+
+// Re-subscribes with the AppleCLPC reports added. If that is refused, the
+// existing subscription stays and power comes from the Energy Model alone.
++ (void)addCLPCEnergyChannels {
+    NSArray *extra = CLPCEnergyChannels();
+    if (extra.count == 0 || gChannels == NULL) {
+        return;
+    }
+
+    NSMutableDictionary *merged = [(__bridge NSDictionary *)gChannels mutableCopy];
+    NSArray *existing = merged[@"IOReportChannels"] ?: @[];
+    merged[@"IOReportChannels"] = [existing arrayByAddingObjectsFromArray:extra];
+    CFMutableDictionaryRef channels = (CFMutableDictionaryRef)CFBridgingRetain(merged);
+
+    CFMutableDictionaryRef subsystem = NULL;
+    IOReportSubscriptionRef subscription =
+        IOReportCreateSubscription(NULL, channels, &subsystem, 0, NULL);
+    if (subsystem != NULL) { CFRelease(subsystem); }
+    if (subscription == NULL) {
+        CFRelease(channels);
+        return;
+    }
+    CFRelease(gChannels);
+    gChannels = channels;
+    gSubscription = subscription;
 }
 
 + (IOReportData)fetchIOReportData {
@@ -603,6 +632,9 @@ static BOOL gAmcStatsProducesData = NO;
     int coreSampleCount = 0;
     BOOL hasMCPUCoreSamples = NO;
 
+    double clpcCPUWatts = 0;
+    double clpcANEWatts = 0;
+
     CFIndex count = CFArrayGetCount(channels);
     for (CFIndex i = 0; i < count; i++) {
         CFDictionaryRef channel = CFArrayGetValueAtIndex(channels, i);
@@ -620,7 +652,16 @@ static BOOL gAmcStatsProducesData = NO;
 
         int64_t value = IOReportSimpleGetIntegerValue(channel, 0);
 
-        if (strcmp(grp, "Energy Model") == 0) {
+        if (strcmp(grp, CLPC_GROUP) == 0) {
+            // Max, not sum: a report can be listed more than once.
+            double watts = (double)value / (1e9 * sampleSeconds);
+            if (strcmp(chn, CLPC_CPU_ENERGY) == 0) {
+                clpcCPUWatts = MAX(clpcCPUWatts, watts);
+            } else if (strcmp(chn, CLPC_ANE_ENERGY) == 0) {
+                clpcANEWatts = MAX(clpcANEWatts, watts);
+            }
+
+        } else if (strcmp(grp, "Energy Model") == 0) {
             double watts = energyToWatts(value, IOReportChannelGetUnitLabel(channel), sampleSeconds);
             if (strstr(chn, "CPU Energy") != NULL) {
                 data.cpuPower += watts;
@@ -896,6 +937,10 @@ static BOOL gAmcStatsProducesData = NO;
         double fan0 = SMCGetFloatValue(smcConn, "F0Ac");
         data.fanRPM = (fan0 > 0) ? (int32_t)fan0 : 0;
     }
+
+    // Where the CLPC counters read, they replace the frozen Energy Model ones.
+    if (clpcCPUWatts > 0) { data.cpuPower = clpcCPUWatts; }
+    if (clpcANEWatts > 0) { data.anePower = clpcANEWatts; }
 
     CFRelease(delta);
     return data;

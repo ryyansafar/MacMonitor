@@ -7,6 +7,15 @@ Dates: ISO 8601 (YYYY-MM-DD)
 
 ---
 
+## [2.1.1] — 2026-12-26
+
+### Fixed
+- **CPU power reads again on macOS 27** — the counters MacMonitor used stopped
+  advancing, so CPU showed 0 W. It now reads the `AppleCLPC` driver's own energy
+  reports (CPU and Neural Engine), with no root and no extra software.
+- Power readings the chip does not report show "—" instead of 0 W. DRAM power is
+  one of them on macOS 27.
+
 ## [2.1.0] — 2026-12-26
 
 ### Fixed

@@ -387,6 +387,7 @@ Starring the repo also helps a lot — it makes MacMonitor easier to find.
 - Apple's IOReport, SMC (`AppleSMC`), and IOHIDEventSystem — the native kernel interfaces that power all sensor data in this app
 - Apple's Mach kernel (`host_processor_info`, `vm_statistics64`) — for dependency-free CPU and memory sampling
 - [mactop](https://github.com/metaspartan/mactop) by [@metaspartan](https://github.com/metaspartan) — used as an independent cross-validation reference during sensor research for v2.0
+- [macmon](https://github.com/vladkens/macmon) by [@vladkens](https://github.com/vladkens) (MIT) — found the `AppleCLPC` energy report IDs used for CPU and Neural Engine power on macOS 27
 
 ---
 

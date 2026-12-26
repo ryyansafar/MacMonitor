@@ -139,7 +139,7 @@ private struct Header: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(String(format: "%.1f W", model.totalPower))
+                Text(powerReading(model.cpuPower > 0 ? model.totalPower : 0, "%.1f W"))
                     .font(.system(size: 13, weight: .medium, design: .monospaced))
                     .foregroundColor(.primary)
                 Text(L10n.string("dashboard.totalPower"))
@@ -206,7 +206,7 @@ private struct CPUSection: View {
                          color: tempColor(model.cpuDieHotspot))
                 }
                 Spacer()
-                Pill(icon: "bolt", val: String(format: "%.2f W", model.cpuPower),
+                Pill(icon: "bolt", val: powerReading(model.cpuPower, "%.2f W"),
                      color: Palette.yellow)
             }
             .padding(.top, 2)
@@ -397,17 +397,24 @@ private struct IORow: View {
 
 // MARK: - Power rails
 
+/// A power value of exactly zero means the chip gave no reading, not zero watts.
+private func powerReading(_ watts: Double, _ format: String) -> String {
+    watts > 0 ? String(format: format, watts) : "—"
+}
+
 private struct PowerSection: View {
     @ObservedObject var model: SystemStatsModel
     var body: some View {
         SectionBox(icon: "bolt.fill", title: L10n.string("power.title")) {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
-                PowerTile(label: L10n.string("power.cpu"),   val: model.cpuPower)
+                PowerTile(label: L10n.string("power.cpu"),   val: model.cpuPower, zeroIsMissing: true)
                 PowerTile(label: L10n.string("power.gpu"),   val: model.gpuPower)
                 PowerTile(label: L10n.string("power.ane"),   val: model.anePower)
-                PowerTile(label: L10n.string("power.dram"),  val: model.dramPower)
+                PowerTile(label: L10n.string("power.dram"),  val: model.dramPower, zeroIsMissing: true)
                 PowerTile(label: L10n.string("power.sys"),   val: model.sysPower)
-                PowerTile(label: L10n.string("power.total"), val: model.totalPower, highlight: true)
+                PowerTile(label: L10n.string("power.total"),
+                          val: model.cpuPower > 0 ? model.totalPower : 0, highlight: true,
+                          zeroIsMissing: true)
             }
         }
     }
@@ -415,13 +422,15 @@ private struct PowerSection: View {
 
 private struct PowerTile: View {
     let label: String; let val: Double; var highlight: Bool = false
+    var zeroIsMissing = false
     var body: some View {
         HStack {
             Text(label)
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundColor(highlight ? Palette.yellow : Palette.dim)
             Spacer()
-            Text(String(format: val >= 1 ? "%.2f W" : "%.3f W", val))
+            Text(zeroIsMissing ? powerReading(val, val >= 1 ? "%.2f W" : "%.3f W")
+                               : String(format: val >= 1 ? "%.2f W" : "%.3f W", val))
                 .font(.system(size: 10, design: .monospaced))
                 .foregroundColor(highlight ? Palette.yellow : .primary)
         }
